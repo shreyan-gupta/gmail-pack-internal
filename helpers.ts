@@ -42,8 +42,8 @@ export function messageToSchema(message: Message, preferPlainText: boolean, labe
   const bodies = getMessageBodies(message.payload);
 
   // Strip out giant style elements (Outlook)
-  const htmlBody = bodies.html && bodies.html.replace(/<style.*<\/style>/gimsu, '');
-  const strippedHtmlBody = removeGmailQuote(htmlBody);
+  const htmlBody = bodies.html && bodies.html.replace(/<style.*?<\/style>/gimsu, '');
+  const strippedHtmlBody = htmlBody && removeGmailQuote(htmlBody);
   const textBody = bodies.plain && escapeHtmlEntities(bodies.plain);
   const text = (preferPlainText ? textBody || strippedHtmlBody : strippedHtmlBody || textBody) || '';
 
@@ -141,9 +141,9 @@ export function threadToSchema(thread: Thread, preferPlainText: boolean, labels?
 
   return {
     id: thread.id,
-    startDate: firstDate ? new Date(firstDate).toUTCString() : undefined,
-    endDate: lastDate ? new Date(lastDate).toUTCString() : undefined,
-    snippet: messages[messages.length - 1].snippet, // snippet of last message
+    startDate: Number.isFinite(firstDate) ? new Date(firstDate).toUTCString() : undefined,
+    endDate: Number.isFinite(lastDate) ? new Date(lastDate).toUTCString() : undefined,
+    snippet: messages.length ? messages[messages.length - 1].snippet : '', // snippet of last message
     subject,
     messages,
     labels: Array.from(threadLabels),
